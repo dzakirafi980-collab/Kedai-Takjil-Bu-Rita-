@@ -73,9 +73,10 @@
     }
     .checkout-form { display: flex; flex-direction: column; gap: 0.45rem; }
     .checkout-form label { font-size: 0.85rem; font-weight: 600; margin-top: 0.25rem; }
-    .checkout-form input, .checkout-form select {
+    .checkout-form input, .checkout-form select, .checkout-form textarea {
       width: 100%; padding: 0.58rem 0.7rem; border: 1px solid #d9cbbd; border-radius: 8px; background: #fff; font-family: inherit;
     }
+    .address-wrap { display: flex; flex-direction: column; gap: 0.35rem; }
     .payment-info {
       background: #faf7f2; border: 1px solid var(--border); border-radius: 8px;
       padding: 0.65rem 0.75rem; font-size: 0.85rem; line-height: 1.45; margin-top: 0.2rem;
@@ -138,6 +139,15 @@
           <option value="Diantar (Kurir / Sekitar Kedai)">Diantar (Kurir / Sekitar Kedai)</option>
         </select>
 
+        <div id="address-wrap" class="address-wrap" style="display:none;">
+          <label for="customer-address">Alamat / patokan antar</label>
+          <textarea
+            id="customer-address"
+            rows="2"
+            placeholder="Contoh: Jl. Rawa Pelita gang masjid, rumah pagar hijau"
+          ></textarea>
+        </div>
+
         <label for="payment-method">Metode pembayaran</label>
         <select id="payment-method">
           <option value="COD">COD / Bayar di Tempat</option>
@@ -183,6 +193,8 @@
     const cartTotalEl = document.getElementById("cart-total");
     const customerNameEl = document.getElementById("customer-name");
     const fulfillmentEl = document.getElementById("fulfillment");
+    const addressWrapEl = document.getElementById("address-wrap");
+    const customerAddressEl = document.getElementById("customer-address");
     const paymentMethodEl = document.getElementById("payment-method");
     const paymentInfoEl = document.getElementById("payment-info");
     const orderNoteEl = document.getElementById("order-note");
@@ -192,6 +204,13 @@
 
     const formatRupiah = (val) =>
       new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(val);
+
+    function toggleAddressField() {
+      if (!fulfillmentEl || !addressWrapEl) return;
+      const isDelivery = fulfillmentEl.value.startsWith("Diantar");
+      addressWrapEl.style.display = isDelivery ? "flex" : "none";
+      if (!isDelivery && customerAddressEl) customerAddressEl.value = "";
+    }
 
     function renderMenus(filter = "all") {
       if (!menuList) return;
@@ -268,6 +287,7 @@
         renderMenus(btn.dataset.filter);
       });
     });
+    fulfillmentEl?.addEventListener("change", toggleAddressField);
     paymentMethodEl?.addEventListener("change", renderPaymentInfo);
     checkoutBtn?.addEventListener("click", () => {
       const entries = Object.entries(cart);
@@ -275,6 +295,13 @@
       const orderCode = `TJL-${Date.now().toString().slice(-5)}`;
       const nama = customerNameEl.value.trim() || "-";
       const ambil = fulfillmentEl.value;
+      const isDelivery = ambil.startsWith("Diantar");
+      const alamat = customerAddressEl ? customerAddressEl.value.trim() : "";
+      if (isDelivery && !alamat) {
+        alert("Isi dulu alamat atau patokan antar supaya kurir tidak nyasar.");
+        customerAddressEl?.focus();
+        return;
+      }
       const bayar = paymentMethodEl.value;
       const catatan = orderNoteEl.value.trim();
       let total = 0;
@@ -285,14 +312,17 @@
         total += subtotal;
         lines.push(`- ${item.name} x${qty} (${formatRupiah(subtotal)})`);
       });
-      lines.push("", `Total: *${formatRupiah(total)}*`, `Nama: ${nama}`, `Pengambilan: ${ambil}`, `Pembayaran: ${bayar}`);
+      lines.push("", `Total: *${formatRupiah(total)}*`, `Nama: ${nama}`, `Pengambilan: ${ambil}`);
+      if (isDelivery) lines.push(`Alamat: ${alamat}`);
+      lines.push(`Pembayaran: ${bayar}`);
       if (catatan) lines.push(`Catatan: ${catatan}`);
-      localStorage.setItem("last_takjil_order", JSON.stringify({ orderCode, nama, ambil, bayar, total, catatan }));
+      localStorage.setItem("last_takjil_order", JSON.stringify({ orderCode, nama, ambil, alamat, bayar, total, catatan }));
       window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
     });
 
     renderMenus();
     renderCart();
+    toggleAddressField();
     renderPaymentInfo();
   </script>
 </body>
