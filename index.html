@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kedai Takjil Bu Rita</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #241b15;
+      --muted: #6e5f53;
+      --accent: #7c4a2d;
+      --border: #e7dfd6;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .topbar nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .topbar nav a { color: inherit; text-decoration: none; font-size: 0.95rem; }
+    .hero { text-align: center; padding: 3.25rem 1.5rem; background: #efe5d8; }
+    .hero h1 { margin: 0 0 0.5rem; }
+    .hero p { margin: 0 0 1rem; color: var(--muted); }
+    .btn {
+      display: inline-block; padding: 0.65rem 1.25rem; background: var(--accent);
+      color: #fff; text-decoration: none; border: 0; border-radius: 8px; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .container { max-width: 1120px; margin: 2rem auto; padding: 0 1.5rem; }
+    .layout { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; align-items: start; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; align-items: center; }
+    .filters button {
+      padding: 0.45rem 0.9rem; border: 1px solid var(--accent);
+      background: transparent; color: var(--accent); border-radius: 999px; cursor: pointer; white-space: nowrap;
+    }
+    .filters button.active { background: var(--accent); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .card, .cart-box {
+      background: var(--surface); padding: 1rem; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .card { display: flex; flex-direction: column; }
+    .card h3 { margin: 0 0 0.35rem; }
+    .card p { margin: 0.35rem 0; color: var(--muted); font-size: 0.92rem; }
+    .card .price { font-weight: 700; color: var(--accent); margin-top: auto; padding-top: 0.5rem; margin-bottom: 0.75rem; }
+    .cart-box { position: sticky; top: 4.75rem; }
+    .cart-box h2 { margin: 0 0 0.75rem; }
+    .cart-items { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      padding-bottom: 0.6rem; border-bottom: 1px dashed var(--border); font-size: 0.92rem;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 0.4rem; }
+    .qty-controls button {
+      width: 26px; height: 26px; border: 1px solid #d9cbbd; background: #faf7f2; border-radius: 6px; cursor: pointer;
+    }
+    .cart-total {
+      display: flex; justify-content: space-between; font-size: 1.05rem;
+      padding: 0.75rem 0; border-top: 1px solid var(--border);
+    }
+    .checkout-form { display: flex; flex-direction: column; gap: 0.45rem; }
+    .checkout-form label { font-size: 0.85rem; font-weight: 600; margin-top: 0.25rem; }
+    .checkout-form input, .checkout-form select {
+      width: 100%; padding: 0.58rem 0.7rem; border: 1px solid #d9cbbd; border-radius: 8px; background: #fff; font-family: inherit;
+    }
+    .payment-info {
+      background: #faf7f2; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.65rem 0.75rem; font-size: 0.85rem; line-height: 1.45; margin-top: 0.2rem;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .footer { text-align: center; padding: 2rem 1rem; background: var(--surface); border-top: 1px solid var(--border); margin-top: 3rem; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .cart-box { position: static; }
+    }
+    @media (max-width: 600px) {
+      .topbar { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Kedai Takjil Bu Rita</strong>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a href="#cart">Keranjang (<span id="cart-count">0</span>)</a>
+      <a href="#info">Lokasi</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Takjilan Hangat Tiap Sore</h1>
+    <p>Buka setiap hari 15.00–17.00 WIB &bull; Jl. Rawa Pelita Rt. 12</p>
+    <a class="btn" href="#menu">Lihat Menu</a>
+  </section>
+
+  <main id="menu" class="container layout">
+    <section>
+      <h2>Daftar Menu</h2>
+      <div class="filters">
+        <button type="button" data-filter="all" class="active">Semua</button>
+        <button type="button" data-filter="gorengan">Gorengan &amp; Savoury</button>
+        <button type="button" data-filter="manis">Manis &amp; Segar</button>
+      </div>
+      <div id="menu-list" class="grid"></div>
+    </section>
+
+    <aside id="cart" class="cart-box">
+      <h2>Keranjang Pesanan</h2>
+      <div id="cart-items" class="cart-items">
+        <p class="muted">Belum ada menu dipilih.</p>
+      </div>
+      <div class="cart-total">
+        <span>Total</span>
+        <strong id="cart-total">Rp0</strong>
+      </div>
+      <div class="checkout-form">
+        <label for="customer-name">Nama pemesan</label>
+        <input id="customer-name" type="text" placeholder="Contoh: Rafi" />
+
+        <label for="fulfillment">Metode ambil</label>
+        <select id="fulfillment">
+          <option value="Ambil di Kedai">Ambil di Kedai (Jl. Rawa Pelita Rt. 12)</option>
+          <option value="Diantar (Kurir / Sekitar Kedai)">Diantar (Kurir / Sekitar Kedai)</option>
+        </select>
+
+        <label for="payment-method">Metode pembayaran</label>
+        <select id="payment-method">
+          <option value="COD">COD / Bayar di Tempat</option>
+          <option value="Transfer Bank">Transfer Bank</option>
+          <option value="E-Wallet / QRIS">E-Wallet / QRIS</option>
+        </select>
+
+        <div id="payment-info" class="payment-info"></div>
+
+        <label for="order-note">Catatan (opsional)</label>
+        <input id="order-note" type="text" placeholder="Contoh: sambal dipisah, ambil 16.45" />
+
+        <button id="btn-checkout" type="button" class="btn btn-full" disabled>
+          Konfirmasi &amp; Kirim ke WA
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="info" class="footer">
+    <p>Pesan antar / reservasi via WhatsApp: <a id="wa-link" href="#" target="_blank" rel="noopener">Chat Kedai</a></p>
+    <p class="muted">&copy; 2026 Kedai Takjil Bu Rita</p>
+  </footer>
+
+  <script>
+    const WA_NUMBER = "6281255026439";
+    const PAYMENT_INFO = {
+      "COD": "Bayar tunai saat pesanan diterima atau diambil di kedai.",
+      "Transfer Bank": "BCA 1234567890 a.n. Bu Rita. Kirim bukti transfer di chat WA setelah checkout.",
+      "E-Wallet / QRIS": "GoPay / OVO / DANA: 081255026439 (a.n. Bu Rita) atau scan QRIS di kedai."
+    };
+    const menus = [
+      { id: "risol-mayo", name: "Risol Mayo Smoked Beef", category: "gorengan", price: 7000, desc: "Kulit renyah, mayo gurih, smoked beef, telur." },
+      { id: "lumpia-ayam", name: "Lumpia Ayam Sayur", category: "gorengan", price: 6000, desc: "Isian ayam suwir berbumbu, disajikan hangat." },
+      { id: "tahu-walik", name: "Tahu Walik Ayam", category: "gorengan", price: 5000, desc: "Luar garing, dalam kenyal gurih + sambal kecap." },
+      { id: "kolak-pisang", name: "Kolak Pisang Ubi", category: "manis", price: 12000, desc: "Kuah santan gula merah hangat, pas buat buka." },
+      { id: "es-buah", name: "Es Buah Susu", category: "manis", price: 15000, desc: "Potongan buah segar, nata de coco, susu kental." }
+    ];
+    const cart = {};
+    const menuList = document.getElementById("menu-list");
+    const cartItemsEl = document.getElementById("cart-items");
+    const cartCountEl = document.getElementById("cart-count");
+    const cartTotalEl = document.getElementById("cart-total");
+    const customerNameEl = document.getElementById("customer-name");
+    const fulfillmentEl = document.getElementById("fulfillment");
+    const paymentMethodEl = document.getElementById("payment-method");
+    const paymentInfoEl = document.getElementById("payment-info");
+    const orderNoteEl = document.getElementById("order-note");
+    const checkoutBtn = document.getElementById("btn-checkout");
+    const filterButtons = document.querySelectorAll(".filters button");
+    const waLink = document.getElementById("wa-link");
+
+    const formatRupiah = (val) =>
+      new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(val);
+
+    function renderMenus(filter = "all") {
+      if (!menuList) return;
+      const items = filter === "all" ? menus : menus.filter((m) => m.category === filter);
+      menuList.innerHTML = items.map((item) => `
+        <article class="card">
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <p class="price">${formatRupiah(item.price)}</p>
+          <button type="button" class="btn btn-full" data-add="${item.id}">+ Keranjang</button>
+        </article>
+      `).join("");
+    }
+
+    function updateQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      renderCart();
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart);
+      let total = 0, totalQty = 0;
+      if (entries.length === 0) {
+        cartItemsEl.innerHTML = `<p class="muted">Belum ada menu dipilih.</p>`;
+        if (cartCountEl) cartCountEl.textContent = "0";
+        cartTotalEl.textContent = formatRupiah(0);
+        checkoutBtn.disabled = true;
+        return;
+      }
+      cartItemsEl.innerHTML = entries.map(([id, qty]) => {
+        const item = menus.find((m) => m.id === id);
+        const subtotal = item.price * qty;
+        total += subtotal; totalQty += qty;
+        return `
+          <div class="cart-row">
+            <div><strong>${item.name}</strong><br /><span class="muted">${formatRupiah(subtotal)}</span></div>
+            <div class="qty-controls">
+              <button type="button" data-dec="${id}">-</button>
+              <span>${qty}</span>
+              <button type="button" data-inc="${id}">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      if (cartCountEl) cartCountEl.textContent = String(totalQty);
+      cartTotalEl.textContent = formatRupiah(total);
+      checkoutBtn.disabled = false;
+    }
+
+    function renderPaymentInfo() {
+      if (!paymentMethodEl || !paymentInfoEl) return;
+      paymentInfoEl.textContent = PAYMENT_INFO[paymentMethodEl.value] || "";
+    }
+
+    if (waLink) {
+      waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Halo Kedai Takjil Bu Rita, saya mau pesan menu.")}`;
+    }
+    menuList?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-add]");
+      if (btn) updateQty(btn.dataset.add, 1);
+    });
+    cartItemsEl?.addEventListener("click", (e) => {
+      const incBtn = e.target.closest("[data-inc]");
+      const decBtn = e.target.closest("[data-dec]");
+      if (incBtn) updateQty(incBtn.dataset.inc, 1);
+      if (decBtn) updateQty(decBtn.dataset.dec, -1);
+    });
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMenus(btn.dataset.filter);
+      });
+    });
+    paymentMethodEl?.addEventListener("change", renderPaymentInfo);
+    checkoutBtn?.addEventListener("click", () => {
+      const entries = Object.entries(cart);
+      if (entries.length === 0) return;
+      const orderCode = `TJL-${Date.now().toString().slice(-5)}`;
+      const nama = customerNameEl.value.trim() || "-";
+      const ambil = fulfillmentEl.value;
+      const bayar = paymentMethodEl.value;
+      const catatan = orderNoteEl.value.trim();
+      let total = 0;
+      const lines = [`Halo Kedai Takjil Bu Rita, konfirmasi pesanan *${orderCode}*:`, ""];
+      entries.forEach(([id, qty]) => {
+        const item = menus.find((m) => m.id === id);
+        const subtotal = item.price * qty;
+        total += subtotal;
+        lines.push(`- ${item.name} x${qty} (${formatRupiah(subtotal)})`);
+      });
+      lines.push("", `Total: *${formatRupiah(total)}*`, `Nama: ${nama}`, `Pengambilan: ${ambil}`, `Pembayaran: ${bayar}`);
+      if (catatan) lines.push(`Catatan: ${catatan}`);
+      localStorage.setItem("last_takjil_order", JSON.stringify({ orderCode, nama, ambil, bayar, total, catatan }));
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    });
+
+    renderMenus();
+    renderCart();
+    renderPaymentInfo();
+  </script>
+</body>
+</html>
