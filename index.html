@@ -108,7 +108,7 @@
 
   <section class="hero">
     <h1>Takjilan Hangat Tiap Sore</h1>
-    <p>Buka setiap hari 15.00–17.00 WIB &bull; Jl. Rawa Pelita Rt.12</p>
+    <p>Buka Setiap Hari 15.00–17.00 WIB &bull; Jl. Rawa Pelita Rt.12</p>
     <a class="btn" href="#menu">Lihat Menu</a>
   </section>
 
@@ -328,9 +328,21 @@
     toggleAddressField();
     renderPaymentInfo();
   </script>
-  <script>
+ <script>
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js");
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").then((reg) => {
+        reg.update();
+      });
+    });
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
   }
 </script>
 </body>
