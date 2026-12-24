@@ -108,7 +108,7 @@
 
   <section class="hero">
     <h1>Takjilan Hangat Tiap Sore</h1>
-    <p>Buka setiap hari 15.00–17.00 WIB &bull; Jl. Rawa Pelita Rt. 12</p>
+    <p>Buka setiap hari 15.00–17.00 WIB &bull; Jl. Rawa Pelita Rt.12</p>
     <a class="btn" href="#menu">Lihat Menu</a>
   </section>
 
@@ -138,7 +138,7 @@
 
         <label for="fulfillment">Metode ambil</label>
         <select id="fulfillment">
-          <option value="Ambil di Kedai">Ambil di Kedai (Jl. Rawa Pelita Rt. 12)</option>
+          <option value="Ambil di Kedai">Ambil di Kedai (Jl. Rawa Pelita Rt.12)</option>
           <option value="Diantar (Kurir / Sekitar Kedai)">Diantar (Kurir / Sekitar Kedai)</option>
         </select>
 
@@ -301,7 +301,7 @@
       const isDelivery = ambil.startsWith("Diantar");
       const alamat = customerAddressEl ? customerAddressEl.value.trim() : "";
       if (isDelivery && !alamat) {
-        alert("Isi dulu alamat atau patokan antar supaya kurir tidak nyasar.");
+        alert(" Mohon isi dulu alamat atau patokan antar supaya kurir tidak tersesat!.");
         customerAddressEl?.focus();
         return;
       }
