@@ -301,7 +301,7 @@
       const isDelivery = ambil.startsWith("Diantar");
       const alamat = customerAddressEl ? customerAddressEl.value.trim() : "";
       if (isDelivery && !alamat) {
-        alert(" Mohon isi dulu alamat atau patokan antar supaya kurir tidak tersesat!.");
+        alert(" Mohon untuk mengisi alamat/patokan antar terlebih dahulu supaya kurir tidak tersesat!.");
         customerAddressEl?.focus();
         return;
       }
