@@ -1,4 +1,4 @@
-const CACHE_NAME = "takjil-bu-rita-v3";
+const CACHE_NAME = "takjil-bu-rita-v4";
 const ASSETS = [
   "./",
   "./index.html",
